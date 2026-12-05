@@ -180,11 +180,16 @@ export class AcademicSpace3D {
       if (hits.length > 0) {
         const stu = hits[0].object.userData.student;
         dom.style.cursor = "pointer";
-        this.tooltipEl.innerHTML = `
-          <strong>${stu.name}</strong> (${stu.student_id})<br/>
-          ${stu.department} · Grade ${stu.grade}<br/>
-          Avg: <b>${stu.avg_score}</b> · <b>${stu.tier}</b>
-        `;
+        this.tooltipEl.replaceChildren();
+        const strong = document.createElement("strong");
+        strong.textContent = `${stu.name} (${stu.student_id})`;
+        const br1 = document.createElement("br");
+        const line2 = document.createElement("span");
+        line2.textContent = `${stu.department} · Grade ${stu.grade}`;
+        const br2 = document.createElement("br");
+        const line3 = document.createElement("b");
+        line3.textContent = `Avg: ${stu.avg_score} · ${stu.tier}`;
+        this.tooltipEl.append(strong, br1, line2, br2, line3);
         this.tooltipEl.style.left = `${event.clientX - rect.left + 12}px`;
         this.tooltipEl.style.top = `${event.clientY - rect.top - 12}px`;
         this.tooltipEl.classList.remove("hidden");
@@ -194,21 +199,67 @@ export class AcademicSpace3D {
       }
     });
 
-    dom.addEventListener("click", () => {
+    dom.addEventListener("pointerleave", () => {
+      this.tooltipEl.classList.add("hidden");
+    });
+
+    dom.addEventListener("pointerdown", (e) => {
+      this._downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    dom.addEventListener("pointerup", (e) => {
+      if (!this._downPos) return;
+      const dist = Math.hypot(e.clientX - this._downPos.x, e.clientY - this._downPos.y);
+      this._downPos = null;
+      if (dist >= 6) return;
+
+      const rect = dom.getBoundingClientRect();
+      this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       this.raycaster.setFromCamera(this.pointer, this.camera);
       const hits = this.raycaster.intersectObjects(this.pickableMeshes, false);
       if (hits.length > 0 && this.onSelectStudent) {
+        this._selectedIdx = this.pickableMeshes.indexOf(hits[0].object);
         this.onSelectStudent(hits[0].object.userData.student);
       }
     });
 
-    window.addEventListener("resize", () => {
-      const w = this.container.clientWidth || 800;
-      const h = this.container.clientHeight || 500;
-      this.camera.aspect = w / h;
-      this.camera.updateProjectionMatrix();
-      this.renderer.setSize(w, h);
+    this.container.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        this.stepStudent(1);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        this.stepStudent(-1);
+      }
     });
+
+    if (typeof ResizeObserver !== "undefined") {
+      this._resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const { width, height } = entry.contentRect;
+          if (width > 0 && height > 0) {
+            this.camera.aspect = width / height;
+            this.camera.updateProjectionMatrix();
+            this.renderer.setSize(width, height);
+          }
+        }
+      });
+      this._resizeObserver.observe(this.container);
+    }
+  }
+
+  stepStudent(delta) {
+    if (!this.pickableMeshes.length) return;
+    if (typeof this._selectedIdx !== "number" || this._selectedIdx < 0) {
+      this._selectedIdx = delta >= 0 ? 0 : this.pickableMeshes.length - 1;
+    } else {
+      this._selectedIdx = (this._selectedIdx + delta + this.pickableMeshes.length) % this.pickableMeshes.length;
+    }
+    const mesh = this.pickableMeshes[this._selectedIdx];
+    if (mesh?.userData?.student && this.onSelectStudent) {
+      this.onSelectStudent(mesh.userData.student);
+    }
   }
 
   _animate() {

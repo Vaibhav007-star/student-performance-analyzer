@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student Performance Analyzer — 3D Academic Explorer</title>
+  <title>Student Performance Analyzer — Indigo Academic Studio &amp; 3D Explorer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -18,107 +18,201 @@
     }
   </script>
 </head>
-<body>
-  <div class="ambient-orb orb-indigo"></div>
-  <div class="ambient-orb orb-teal"></div>
-  <div class="ambient-orb orb-rose"></div>
+<body id="top">
+  <a href="#main-content" class="skip-link">Skip to dashboard</a>
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">SPA</div>
-      <div>
-        <div class="brand-title-row">
-          <h1>Student Performance Analyzer</h1>
-          <span class="live-badge"><i class="pulse-dot"></i> Pandas + 3D</span>
-        </div>
-        <p class="subtitle">Pandas EDA · Academic Visualization · Interactive 3D Performance Space</p>
+  <div class="ambient-orb orb-indigo" aria-hidden="true"></div>
+  <div class="ambient-orb orb-teal" aria-hidden="true"></div>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" aria-label="Student Performance Analyzer home">
+        <span class="brand-badge" aria-hidden="true">SPA</span>
+        <span class="brand-text">Student Performance Analyzer <span class="live-badge"><i class="pulse-dot" aria-hidden="true"></i> Pandas + 3D</span></span>
+      </a>
+
+      <button
+        id="navToggleBtn"
+        class="btn btn-ghost nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+        aria-label="Toggle navigation menu"
+      >
+        Menu
+      </button>
+
+      <nav id="primaryNav" class="primary-nav" aria-label="Dashboard sections">
+        <a href="#step-filter" class="nav-link"><span class="nav-num">1</span> Filter</a>
+        <a href="#step-kpis" class="nav-link"><span class="nav-num">2</span> Cohort KPIs</a>
+        <a href="#step-space" class="nav-link"><span class="nav-num">3</span> 3D Space</a>
+        <a href="#step-sim" class="nav-link"><span class="nav-num">4</span> What-If &amp; Directory</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="headerResetBtn" class="btn btn-secondary" type="button">Reset All</button>
       </div>
-    </div>
-
-    <div class="filter-bar">
-      <label class="filter-group">
-        <span>Department</span>
-        <select id="deptFilter"><option value="">All Departments</option></select>
-      </label>
-      <label class="filter-group">
-        <span>Grade</span>
-        <select id="gradeFilter"><option value="">All Grades</option></select>
-      </label>
-      <label class="filter-group">
-        <span>Test Prep</span>
-        <select id="prepFilter"><option value="">All Students</option></select>
-      </label>
-      <label class="filter-group">
-        <span>Tier</span>
-        <select id="tierFilter"><option value="">All Tiers</option></select>
-      </label>
-      <button id="resetBtn" class="btn btn-ghost">Reset</button>
     </div>
   </header>
 
-  <main class="container">
-    <!-- KPI Ribbon -->
-    <section class="kpi-grid">
-      <div class="kpi-card accent-indigo">
-        <div class="kpi-top"><span class="kpi-label">Cohort Size</span><span class="kpi-chip">COHORT</span></div>
-        <strong class="kpi-value" id="kpiStudents">—</strong>
-        <span class="kpi-sub">Avg Attendance: <b id="kpiAttendance">—</b>%</span>
+  <!-- Compact Intro Hero -->
+  <section id="intro" class="hero-intro" aria-labelledby="heroTitle">
+    <div class="container hero-inner">
+      <div>
+        <p class="hero-eyebrow">Academic Cohort Telemetry &amp; What-If Simulator</p>
+        <h1 id="heroTitle">Analyze Student Mastery &amp; At-Risk Cohorts</h1>
+        <p class="hero-subtitle">
+          Explore 600 student profiles across 5 departments, inspect 3D subject clusters, and simulate custom percentile rankings.
+        </p>
       </div>
-      <div class="kpi-card accent-teal">
-        <div class="kpi-top"><span class="kpi-label">Overall Avg Score</span><span class="kpi-chip">MEAN</span></div>
-        <strong class="kpi-value" id="kpiAvgScore">—</strong>
-        <span class="kpi-sub">Top Subject: <b id="kpiTopSubj">—</b></span>
+      <div class="hero-cta-row">
+        <a href="#step-filter" class="btn btn-primary">Start Exploring &darr;</a>
+        <ul class="trust-chips" aria-label="Cohort scope">
+          <li class="trust-chip" id="heroCohortCount">600 Students</li>
+          <li class="trust-chip">5 Departments</li>
+          <li class="trust-chip">4 Subjects</li>
+        </ul>
       </div>
-      <div class="kpi-card accent-emerald">
-        <div class="kpi-top"><span class="kpi-label">Pass Rate (&ge;50)</span><span class="kpi-chip">SUCCESS</span></div>
-        <strong class="kpi-value" id="kpiPassRate">—</strong>
-        <span class="kpi-sub">Avg Study: <b id="kpiStudyHrs">—</b> hrs/wk</span>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main id="main-content" class="container dashboard-shell" tabindex="-1">
+    <div id="liveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <div id="dashboardError" class="alert-banner hidden" role="alert">
+      <span id="dashboardErrorText">Unable to load student cohort data.</span>
+      <button id="retryLoadBtn" class="btn btn-secondary btn-sm" type="button">Retry</button>
+    </div>
+
+    <!-- STEP 1: Guided Filters -->
+    <section id="step-filter" class="step-section" aria-labelledby="step1Title">
+      <div class="step-header">
+        <div>
+          <span class="step-badge">Step 1</span>
+          <h2 id="step1Title">Filter Cohort Slice</h2>
+        </div>
+        <p class="step-helper">Filter by department, grade level, test prep status, or performance tier.</p>
       </div>
-      <div class="kpi-card accent-amber">
-        <div class="kpi-top"><span class="kpi-label">Distinction (&ge;85)</span><span class="kpi-chip chip-amber">HONORS</span></div>
-        <strong class="kpi-value" id="kpiDistinction">—</strong>
-        <span class="kpi-sub">At-Risk Students: <b id="kpiAtRisk">—</b></span>
+
+      <div class="card filter-card">
+        <div class="filter-grid">
+          <div class="field-group">
+            <label for="deptFilter">Department</label>
+            <select id="deptFilter"><option value="">All Departments</option></select>
+          </div>
+          <div class="field-group">
+            <label for="gradeFilter">Grade Level</label>
+            <select id="gradeFilter"><option value="">All Grades</option></select>
+          </div>
+          <div class="field-group">
+            <label for="prepFilter">Test Prep</label>
+            <select id="prepFilter"><option value="">All Students</option></select>
+          </div>
+          <div class="field-group">
+            <label for="tierFilter">Performance Tier</label>
+            <select id="tierFilter"><option value="">All Tiers</option></select>
+          </div>
+          <div class="field-actions">
+            <button id="resetBtn" class="btn btn-secondary" type="button">Show Everything</button>
+          </div>
+        </div>
+        <div id="activeFiltersRow" class="active-filters-row hidden">
+          <span class="muted">Currently showing:</span>
+          <div id="activeFilters" class="active-filters-list"></div>
+        </div>
       </div>
     </section>
 
-    <!-- 3D Academic Performance Space -->
-    <section class="card">
+    <!-- STEP 2: 4 Cohort KPIs -->
+    <section id="step-kpis" class="step-section" aria-labelledby="step2Title">
+      <div class="step-header">
+        <div>
+          <span class="step-badge">Step 2</span>
+          <h2 id="step2Title">Cohort Headline Numbers</h2>
+        </div>
+        <p class="step-helper">Attendance, mean score, pass rate, and honors breakdown.</p>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="card kpi-card accent-indigo">
+          <div class="kpi-top"><span class="kpi-label">Cohort Size</span><span class="badge badge-indigo">Cohort</span></div>
+          <strong class="kpi-value" id="kpiStudents">&mdash;</strong>
+          <span class="kpi-sub">Avg Attendance: <b id="kpiAttendance">&mdash;</b>%</span>
+        </article>
+        <article class="card kpi-card accent-teal">
+          <div class="kpi-top"><span class="kpi-label">Overall Avg Score</span><span class="badge badge-teal">Mean</span></div>
+          <strong class="kpi-value" id="kpiAvgScore">&mdash;</strong>
+          <span class="kpi-sub">Top Subject: <b id="kpiTopSubj">&mdash;</b></span>
+        </article>
+        <article class="card kpi-card accent-emerald">
+          <div class="kpi-top"><span class="kpi-label">Pass Rate (&ge;50)</span><span class="badge badge-teal">Success</span></div>
+          <strong class="kpi-value" id="kpiPassRate">&mdash;</strong>
+          <span class="kpi-sub">Avg Study: <b id="kpiStudyHrs">&mdash;</b> hrs/wk</span>
+        </article>
+        <article class="card kpi-card accent-amber">
+          <div class="kpi-top"><span class="kpi-label">Distinction (&ge;85)</span><span class="badge badge-amber">Honors</span></div>
+          <strong class="kpi-value" id="kpiDistinction">&mdash;</strong>
+          <span class="kpi-sub">At-Risk Students: <b id="kpiAtRisk">&mdash;</b></span>
+        </article>
+      </div>
+    </section>
+
+    <!-- STEP 3: 3D Academic Performance Space -->
+    <section id="step-space" class="card step-section" aria-labelledby="step3Title">
       <div class="section-header">
         <div>
-          <span class="pill pill-indigo">3D Interactive Space</span>
-          <h2>3D Student Performance Cluster Explorer</h2>
-          <p class="muted">Drag to orbit · Scroll to zoom · Hover or click any student node to inspect full academic profile</p>
+          <span class="step-badge">Step 3</span>
+          <h2 id="step3Title">3D Student Performance Cluster Explorer</h2>
+          <p class="muted">Drag to orbit &middot; Scroll to zoom &middot; Tap any student node or switch to Table View</p>
         </div>
-        <div class="controls-row">
-          <select id="axisMode3d" aria-label="3D Axis Mode">
-            <option value="subjects">Axes: Math × Reading × Writing</option>
-            <option value="habits">Axes: Study Hours × Attendance × Avg Score</option>
-          </select>
-          <div class="btn-group">
-            <button id="btnCamIso" class="btn btn-sm">Isometric</button>
-            <button id="btnCamTop" class="btn btn-sm">Top-Down</button>
-            <button id="btnCamSide" class="btn btn-sm">Side</button>
-          </div>
-          <button id="btnAutoOrbit" class="btn btn-sm active">Auto-Orbit</button>
+        <div class="segmented-control" role="group" aria-label="Space display mode">
+          <button id="btnViewSpace" class="btn btn-segment is-active" type="button" aria-pressed="true">3D Space</button>
+          <button id="btnViewTable" class="btn btn-segment" type="button" aria-pressed="false">Table View</button>
         </div>
       </div>
 
-      <div class="space-layout">
+      <div class="space-toolbar">
+        <div class="field-group">
+          <label for="axisMode3d">3D Axis Mode</label>
+          <select id="axisMode3d">
+            <option value="subjects">Axes: Math &times; Reading &times; Writing</option>
+            <option value="habits">Axes: Study Hours &times; Attendance &times; Avg Score</option>
+          </select>
+        </div>
+        <div class="cam-controls">
+          <button id="btnCamIso" class="btn btn-secondary btn-sm" type="button">Isometric</button>
+          <button id="btnCamTop" class="btn btn-secondary btn-sm" type="button">Top-Down</button>
+          <button id="btnCamSide" class="btn btn-secondary btn-sm" type="button">Side</button>
+          <button id="btnAutoOrbit" class="btn btn-secondary btn-sm is-active" type="button" aria-pressed="true">Pause Orbit</button>
+          <button id="btnPrevStudent" class="btn btn-secondary btn-sm" type="button" aria-label="Inspect previous student">&larr;</button>
+          <button id="btnNextStudent" class="btn btn-secondary btn-sm" type="button" aria-label="Inspect next student">&rarr;</button>
+        </div>
+      </div>
+
+      <div id="space3dPanel" class="space-layout">
         <div class="canvas-wrap">
-          <div id="space3dCanvas"></div>
-          <div id="nodeTooltip" class="node-tooltip hidden"></div>
-          <div class="legend-bar">
-            <span><i class="dot dot-dist"></i> Distinction (&ge;85)</span>
-            <span><i class="dot dot-merit"></i> Merit (70–84)</span>
-            <span><i class="dot dot-pass"></i> Pass (50–69)</span>
-            <span><i class="dot dot-risk"></i> At-Risk (&lt;50)</span>
+          <div
+            id="space3dCanvas"
+            tabindex="0"
+            role="application"
+            aria-roledescription="interactive 3D student performance space"
+            aria-label="3D scatter cluster of student scores. Use arrow keys to step through students or switch to Table View."
+          ></div>
+          <div id="nodeTooltip" class="node-tooltip hidden" role="status"></div>
+          <div class="legend-bar" aria-label="Performance tier key">
+            <span><i class="dot dot-dist" aria-hidden="true"></i> Distinction (&ge;85)</span>
+            <span><i class="dot dot-merit" aria-hidden="true"></i> Merit (70–84)</span>
+            <span><i class="dot dot-pass" aria-hidden="true"></i> Pass (50–69)</span>
+            <span><i class="dot dot-risk" aria-hidden="true"></i> At-Risk (&lt;50)</span>
           </div>
         </div>
 
         <aside class="inspector-sidebar">
           <div class="sidebar-title">
             <h3>Tier Telemetry</h3>
-            <span class="pill">LIVE</span>
+            <span class="badge badge-indigo">LIVE</span>
           </div>
           <div class="telemetry-stats">
             <div class="tele-box"><span>Distinction</span><strong class="text-amber" id="cntDist">0</strong></div>
@@ -127,85 +221,99 @@
             <div class="tele-box"><span>At-Risk</span><strong class="text-rose" id="cntRisk">0</strong></div>
           </div>
 
-          <div id="studentInspector" class="inspector-card">
+          <div id="studentInspector" class="inspector-card" aria-live="polite">
             <strong>Student Inspector</strong>
-            <p class="muted">Click any 3D sphere in the cluster to inspect subject scores, study hours, attendance, and tier.</p>
+            <p class="muted">Click any 3D sphere in the cluster (or switch to Table View) to inspect subject scores, study hours, attendance, and tier.</p>
           </div>
         </aside>
+      </div>
+
+      <div id="spaceTablePanel" class="hidden">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="3D cohort snapshot table">
+          <table>
+            <thead>
+              <tr><th>Student</th><th>Department</th><th>Grade</th><th>Math</th><th>Science</th><th>Avg</th><th>Tier</th></tr>
+            </thead>
+            <tbody id="spaceTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
     <!-- Charts Grid -->
-    <section class="charts-grid">
-      <div class="card">
+    <section class="charts-grid" aria-label="Academic charts">
+      <article class="card">
         <div class="card-head">
           <div><h3>Subject Mastery &amp; Pass Rate</h3><p class="muted">Mean score vs pass % across 4 subjects</p></div>
-          <span class="pill">Pandas EDA</span>
+          <span class="badge badge-indigo">Pandas EDA</span>
         </div>
-        <div class="chart-box"><canvas id="subjectChart"></canvas></div>
-      </div>
+        <div class="chart-box"><canvas id="subjectChart" role="img" aria-label="Subject mastery and pass rate chart"></canvas></div>
+      </article>
 
-      <div class="card">
+      <article class="card">
         <div class="card-head">
           <div><h3>Study Hours vs Average Score</h3><p class="muted">Weekly study band impact on performance</p></div>
-          <span class="pill">Correlation</span>
+          <span class="badge badge-teal">Correlation</span>
         </div>
-        <div class="chart-box"><canvas id="studyChart"></canvas></div>
-      </div>
+        <div class="chart-box"><canvas id="studyChart" role="img" aria-label="Study hours vs average score chart"></canvas></div>
+      </article>
 
-      <div class="card">
+      <article class="card">
         <div class="card-head">
           <div><h3>Department Benchmark</h3><p class="muted">Average score &amp; distinction rate by department</p></div>
-          <span class="pill">Cohorts</span>
+          <span class="badge badge-indigo">Cohorts</span>
         </div>
-        <div class="chart-box"><canvas id="deptChart"></canvas></div>
-      </div>
+        <div class="chart-box"><canvas id="deptChart" role="img" aria-label="Department benchmark chart"></canvas></div>
+      </article>
 
-      <div class="card">
+      <article class="card">
         <div class="card-head">
           <div><h3>Performance Tier Breakdown</h3><p class="muted">Cohort distribution across academic tiers</p></div>
-          <span class="pill">Tiers</span>
+          <span class="badge badge-amber">Tiers</span>
         </div>
-        <div class="chart-box"><canvas id="tierChart"></canvas></div>
-      </div>
+        <div class="chart-box"><canvas id="tierChart" role="img" aria-label="Performance tier doughnut chart"></canvas></div>
+      </article>
     </section>
 
-    <!-- What-If Cohort Percentile Simulator + Student Directory -->
-    <section class="bottom-grid">
-      <div class="card">
+    <!-- STEP 4: What-If Simulator + Student Directory -->
+    <section id="step-sim" class="bottom-grid step-section" aria-label="Percentile simulator and student directory">
+      <article class="card">
         <div class="card-head">
           <div>
             <h3>Cohort Percentile Simulator</h3>
-            <p class="muted">Test custom subject scores against the 600-student Pandas distribution</p>
+            <p class="muted">Test custom subject scores against the 600-student distribution</p>
           </div>
-          <span class="pill pill-indigo">What-If</span>
+          <span class="badge badge-indigo">What-If</span>
         </div>
         <div class="sim-inputs">
-          <label>Math <input type="number" id="simMath" min="0" max="100" value="84" /></label>
-          <label>Reading <input type="number" id="simReading" min="0" max="100" value="79" /></label>
-          <label>Writing <input type="number" id="simWriting" min="0" max="100" value="81" /></label>
-          <label>Science <input type="number" id="simScience" min="0" max="100" value="88" /></label>
+          <div class="field-group"><label for="simMath">Math</label><input type="number" id="simMath" min="0" max="100" value="84" /></div>
+          <div class="field-group"><label for="simReading">Reading</label><input type="number" id="simReading" min="0" max="100" value="79" /></div>
+          <div class="field-group"><label for="simWriting">Writing</label><input type="number" id="simWriting" min="0" max="100" value="81" /></div>
+          <div class="field-group"><label for="simScience">Science</label><input type="number" id="simScience" min="0" max="100" value="88" /></div>
         </div>
-        <button id="simRunBtn" class="btn btn-primary full-btn">Calculate Percentile</button>
-        <div id="simResult" class="sim-result">
+        <button id="simRunBtn" class="btn btn-primary btn-full" type="button">Calculate Percentile</button>
+        <div id="simResult" class="sim-result" aria-live="polite">
           <div><span>Average</span><strong id="simAvg">83.0</strong></div>
           <div><span>Tier</span><strong id="simTier">Merit</strong></div>
-          <div><span>Cohort Percentile</span><strong id="simPct">—</strong></div>
+          <div><span>Percentile</span><strong id="simPct">&mdash;</strong></div>
         </div>
-      </div>
+      </article>
 
-      <div class="card">
+      <article class="card">
         <div class="card-head">
           <div><h3>Student Directory &amp; Risk Explorer</h3><p class="muted">Search by name or ID</p></div>
           <div class="dir-controls">
+            <label for="studentSearch" class="sr-only">Search students</label>
             <input type="text" id="studentSearch" placeholder="Search name or STU-..." />
+            <label for="studentSort" class="sr-only">Sort students</label>
             <select id="studentSort">
               <option value="avg_score">Top Performers</option>
               <option value="avg_score_asc">Lowest / At-Risk</option>
             </select>
+            <button id="exportCsvBtn" class="btn btn-secondary btn-sm" type="button">Export CSV</button>
           </div>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Student directory table">
           <table>
             <thead>
               <tr><th>#</th><th>Student</th><th>Dept</th><th>Study</th><th>Attend</th><th>Avg</th><th>Tier</th></tr>
@@ -213,9 +321,21 @@
             <tbody id="studentsTableBody"></tbody>
           </table>
         </div>
-      </div>
+      </article>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-meta">
+        <strong>Student Performance Analyzer</strong> &middot; 600-student cohort &middot; Built with FastAPI, Pandas, Chart.js &amp; Three.js
+      </p>
+      <div class="footer-links">
+        <a href="#top" class="footer-link">Back to Top &uarr;</a>
+        <button id="footerResetBtn" class="btn btn-ghost btn-sm" type="button">Reset Filters</button>
+      </div>
+    </div>
+  </footer>
 
   <script type="module" src="/static/app.js"></script>
 </body>
